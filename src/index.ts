@@ -20,6 +20,11 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/", router)
+
+app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error(error);
+  res.status(400).json({ message: error.message || "Request failed" });
+});
 console.table(listEndpoints(router));
 
 app.listen(PORT, () => {

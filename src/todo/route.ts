@@ -5,12 +5,15 @@ import { todoCreateSchema, todoUpdateSchema } from "../validation/todo,create";
 import { TodoController } from "./controller/todo.controller";
 import { TodoRepository } from "./infrastructure/todo.repository";
 import { TodoService } from "./useCase/todo.service";
+import { requireAuth } from "../auth/authMiddleware";
 
 const todoRepo = new TodoRepository(prisma);
 const todoService = new TodoService(todoRepo);
 const todoController = new TodoController(todoService);
 
 const todoRouter = express.Router();
+
+todoRouter.use(requireAuth);
 
 todoRouter.post("/create", validation(todoCreateSchema), todoController.createTodo )
 todoRouter.get("/", todoController.getAllTodos)

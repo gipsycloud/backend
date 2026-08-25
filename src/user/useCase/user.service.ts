@@ -1,4 +1,4 @@
-import { CreateUserDto, UpdateUserDto, User } from "../../types/user";
+import { CreateUserDto, LoginDto, UpdateUserDto, User } from "../../types/user";
 import { IUserRepository } from "../infrastructure/user.IRepository";
 
 export class UserService {
@@ -6,6 +6,12 @@ export class UserService {
 
     createUser(dto: CreateUserDto): Promise<User> {
         return this.repo.createUser(dto);
+    }
+
+    async login(dto: LoginDto): Promise<User> {
+        const user = await this.repo.authenticate(dto.email, dto.password);
+        if (!user) throw new Error("Invalid email or password");
+        return user;
     }
 
     getAllUsers(): Promise<User[]> {
