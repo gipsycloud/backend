@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { PrismaClient } from "../../generated/prisma/client";
+import { Prisma, PrismaClient } from "../../generated/prisma/client";
 import { CreateUserDto, UpdateUserDto, User } from "../../types/user";
 import { IUserRepository } from "./user.IRepository";
 
@@ -22,11 +22,38 @@ const verifyPassword = (password: string, storedPassword: string): boolean => {
 export class UserRepository implements IUserRepository {
     constructor(private prisma: PrismaClient) {}
 
-    createUser(dto: CreateUserDto): Promise<User> {
-        return this.prisma.user.create({
-            data: { ...dto, password: hashPassword(dto.password) },
-            select: publicUser,
-        });
+    async createUser(dto: CreateUserDto): Promise<User> {
+        try {
+            return await this.prisma.user.create({
+                data: { ...dto, password: hashPassword(dto.password) },
+                select: publicUser,
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+                throw new Error("Email already exists");
+            }
+            // const prismaError = error as {
+            //     code?: unknown;
+            //     meta?: { target?: unknown };
+            //     message?: unknown;
+            // };
+            // const target = prismaError.meta?.target;
+            // const isEmailConflict =
+            //     Array.isArray(target) && target.includes("email");
+            // const message = typeof prismaError.message === "string"
+            //     ? prismaError.message
+            //     : "";
+
+            // if (
+            //     (prismaError.code === "P2002" ||
+            //         message.includes("Unique constraint failed")) &&
+            //     (isEmailConflict || message.includes("email"))
+            // ) {
+            //     throw new Error("Email already exists");
+            // }
+
+            throw error;
+        }
     }
 
     getAllUsers(): Promise<User[]> {
