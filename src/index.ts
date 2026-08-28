@@ -4,10 +4,12 @@ import helmet from "helmet";
 import router from "./routes/root";
 import listEndpoints from "express-list-endpoints";
 
+const morgon = require("morgan");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(morgon("combined"));
 
 // Security Headers
 app.use(helmet());
